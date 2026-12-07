@@ -5,27 +5,13 @@ Pong consoles from the late 1980s.
 
 Single source file, zero external assets, one dependency: SDL2.
 
-Two variants:
-- **pong.c** — standard clean Pong
-- **pongt.c** — retro TV variant with CRT artifacts and 7-segment digits
-
 ## Controls
-
-### pong.c
 
 | Key          | Action                              |
 |--------------|--------------------------------------|
 | W / S        | Player 1 (left) paddle up/down      |
 | Up / Down    | Player 2 (right) paddle up/down     |
 | SPACE / ENTER| Start game from title or game over  |
-| ESCAPE       | Quit                                |
-
-### pongt.c
-
-| Key          | Action                              |
-|--------------|--------------------------------------|
-| W / S        | Player 1 (left) paddle up/down      |
-| Up / Down    | Player 2 (right) paddle up/down     |
 | ESCAPE       | Quit                                |
 
 ## Building
@@ -66,11 +52,6 @@ gcc pong.c -o pong $(pkg-config --cflags --libs sdl2) -lm
 clang pong.c -o pong $(sdl2-config --cflags --libs) -lm
 ```
 
-**MSVC (Developer Command Prompt):**
-```sh
-cl pong.c /link SDL2.lib SDL2main.lib /SUBSYSTEM:CONSOLE
-```
-
 Or use the Makefile:
 ```sh
 make
@@ -92,7 +73,19 @@ cp /mingw64/bin/SDL2.dll .
 
 ## Rules
 
-First to 15 points wins. Ball speeds up with each hit.
+First to 15 points wins. Ball speed starts at 300 px/s and increases by 10
+per paddle hit, up to 600 px/s.
+
+## Sound
+
+Runtime-generated square waves via SDL2 audio (22050 Hz, 16-bit signed),
+emulating the AY-3-8500 tone chip:
+
+| Event        | Frequency | Duration |
+|--------------|-----------|----------|
+| Paddle hit   | ~976 Hz   | 32 ms    |
+| Wall bounce  | ~488 Hz   | 32 ms    |
+| Point scored | ~244 Hz   | 500 ms   |
 
 ## License
 
