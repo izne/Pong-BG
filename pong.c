@@ -35,7 +35,7 @@
 #define AUDIO_RATE 22050
 #define PADDLE_SAMPLES 706
 #define WALL_SAMPLES 706
-#define SCORE_SAMPLES 11025
+#define SCORE_SAMPLES 706
 
 typedef enum { ST_TITLE, ST_PLAY, ST_SCORE, ST_OVER } State;
 
@@ -49,6 +49,7 @@ typedef struct {
     float bx, by, bvx, bvy, bspeed;
     int serve_dir;
     int winner;
+    int speed_mode;
 } Game;
 
 static const int DIGITS[10][5] = {
@@ -264,8 +265,7 @@ static void reset_ball(Game *g, int dir)
     g->serve_dir = dir;
     g->bx = (WIN_W - BALL_W) / 2.0f - 1.0f;
     g->by = (WIN_H - BALL_H) / 2.0f;
-    g->bspeed = BALL_SPEED;
-    g->bvx = (dir > 0) ? BALL_SPEED : -BALL_SPEED;
+    g->bvx = (dir > 0) ? g->bspeed : -g->bspeed;
     g->bvy = 0.0f;
 }
 
@@ -273,6 +273,7 @@ static void start_game(Game *g, Uint32 now)
 {
     g->score[0] = 0;
     g->score[1] = 0;
+    g->bspeed = BALL_SPEED;
     g->pad_y[0] = (WIN_H - PADDLE_H) / 2.0f;
     g->pad_y[1] = g->pad_y[0];
     g->winner = -1;
@@ -287,6 +288,7 @@ static void game_new(Game *g, Uint32 now)
     g->state_start = now;
     g->score[0] = 0;
     g->score[1] = 0;
+    g->bspeed = BALL_SPEED;
     g->pad_y[0] = (WIN_H - PADDLE_H) / 2.0f;
     g->pad_y[1] = g->pad_y[0];
     g->winner = -1;
@@ -302,8 +304,10 @@ static void paddle_bounce(Game *g, int side)
     if (rel < -1.0f) rel = -1.0f;
     if (rel > 1.0f) rel = 1.0f;
 
-    g->bspeed += BALL_INC;
-    if (g->bspeed > BALL_MAX) g->bspeed = BALL_MAX;
+    if (g->speed_mode) {
+        g->bspeed += BALL_INC;
+        if (g->bspeed > BALL_MAX) g->bspeed = BALL_MAX;
+    }
 
     float angle = rel * 0.785398f;
     float cos_a = cosf(angle);
@@ -446,7 +450,7 @@ int main(int argc, char *argv[])
 
     make_square_s16(snd_paddle, PADDLE_SAMPLES, 976.0f);
     make_square_s16(snd_wall, WALL_SAMPLES, 488.0f);
-    make_square_s16(snd_score, SCORE_SAMPLES, 244.0f);
+    make_square_s16(snd_score, SCORE_SAMPLES, 1950.0f);
 
     audio_init();
     game_new(&g, SDL_GetTicks());
@@ -476,6 +480,16 @@ int main(int argc, char *argv[])
                 case SDLK_KP_ENTER:
                     if (g.state == ST_TITLE || g.state == ST_OVER) {
                         start_game(&g, frame_start);
+                    }
+                    break;
+                case SDLK_t:
+                    if (g.state == ST_TITLE || g.state == ST_OVER) {
+                        g.speed_mode = !g.speed_mode;
+                        if (g.speed_mode) {
+                            SDL_SetWindowTitle(g.win, "Респром Гейм 2 (AY-3-8500) [SPEED]");
+                        } else {
+                            SDL_SetWindowTitle(g.win, "Респром Гейм 2 (AY-3-8500)");
+                        }
                     }
                     break;
                 default:
