@@ -76,6 +76,15 @@ cp /mingw64/bin/SDL2.dll .
 First to 15 points wins. Ball speed starts at 300 px/s and increases by 10
 per paddle hit, up to 600 px/s.
 
+## Gameplay
+
+- The playing field is bounded by dashed top and bottom wall lines, as on the
+  original hardware — the ball bounces off them.
+- Paddles travel the full screen height but are clipped at the wall lines,
+  exactly like the AY-3-8500.
+- At game over the final score stays on screen and the winner's digits blink
+  until SPACE / ENTER starts a new game.
+
 ## Sound
 
 Runtime-generated square waves via SDL2 audio (22050 Hz, 16-bit signed),
